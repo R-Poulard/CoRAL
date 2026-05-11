@@ -1325,11 +1325,12 @@ class LongReadBamToBreakpointMetadata:
             io2 = interval_overlap_l(
                 Interval(bp.chr2, bp.pos2, bp.pos2), self.amplicon_intervals
             )
-            assert io1 is not None and io2 is not None
+            if io1 is None or io2 is None:
+                logger.debug(f"Amplicon failed to link node {bp.chr1}, {bp.pos1}, {bp.pos1} to node {bp.chr2}, {bp.pos2}, {bp.pos2} as out of bound.")
+                continue
             intv1 = self.amplicon_intervals[io1]
             intv2 = self.amplicon_intervals[io2]
             assert intv1.amplicon_id == intv2.amplicon_id
-
             amplicon_idx = self.ccid2id[intv1.amplicon_id] - 1
             if intv1.amplicon_id != bp_ccid:
                 logger.debug(
